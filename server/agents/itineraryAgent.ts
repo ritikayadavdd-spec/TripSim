@@ -1,6 +1,10 @@
-import { Type, type Schema } from '@google/genai';
-import type { GoogleGenAI } from '@google/genai';
-import { buildTripCacheKey, executeStructuredAgentCall } from '../geminiClient.ts';
+import {
+  buildTripCacheKey,
+  executeStructuredAgentCall,
+  type GroqClient,
+  type Schema,
+  Type,
+} from '../groqClient.ts';
 import { SHARED_TRUST_RULES, type SimulateRequestBody } from '../types.ts';
 
 const ITINERARY_STOP_SCHEMA: Schema = {
@@ -85,7 +89,7 @@ For every day, include BOTH concise morning/afternoon/evening summaries AND 3–
 ${SHARED_TRUST_RULES}`;
 
 export async function runItineraryAgent(
-  ai: GoogleGenAI,
+  ai: GroqClient,
   params: SimulateRequestBody,
   bypassCache = false
 ) {
@@ -108,7 +112,7 @@ export async function runItineraryAgent(
 }
 
 export async function regenerateSingleItineraryDay(
-  ai: GoogleGenAI,
+  ai: GroqClient,
   params: SimulateRequestBody,
   dayNumber: number,
   existingDaysSummary: string

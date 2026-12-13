@@ -1,16 +1,15 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { onAuthStateChanged, type User } from 'firebase/auth';
 import { AppShell, type AppRoute } from './components/AppShell';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import { KASHMIR_TRIP } from './data/presets';
 import {
-  auth,
-  deleteUserTrip,
-  listUserTrips,
-  saveTripToFirestore,
-  seedSampleTripsForUser,
-  signOutUser,
-} from './lib/firebase';
+  deleteAccountTrip,
+  listAccountTrips,
+  logoutUser,
+  saveAccountTrip,
+  seedSampleAccountTrips,
+  type AuthUser,
+} from './lib/authApi';
 import { DiscoverDestinationsPage } from './pages/DiscoverDestinationsPage';
 import { LandingPage } from './pages/LandingPage';
 import { LoginPage } from './pages/LoginPage';
@@ -174,8 +173,7 @@ function extractTripParams(trip: TripPlan): TripParams {
 
 function TripSimApp() {
   const [route, setRoute] = useState<AppRoute>('explore');
-  const [user, setUser] = useState<User | null>(null);
-  const [authReady, setAuthReady] = useState(false);
+  const [user, setUser] = useState<AuthUser | null>(null);
 
   const [formParams, setFormParams] = useState<TripParams>(DEFAULT_PARAMS);
   const [activeTrip, setActiveTrip] = useState<TripPlan>(KASHMIR_TRIP);
@@ -203,32 +201,25 @@ function TripSimApp() {
     return () => window.removeEventListener('gmp-quota-exceeded', handleQuota);
   }, []);
 
-  const refreshUserTrips = useCallback(async (uid: string) => {
+  const refreshUserTrips = useCallback(async () => {
     setLoadingTrips(true);
     try {
-      const list = await listUserTrips(uid);
+      const list = await listAccountTrips();
       setSavedTrips(list);
+    } catch {
+      setSavedTrips([]);
     } finally {
       setLoadingTrips(false);
     }
   }, []);
 
   useEffect(() => {
-    const unsubscribe = onAuthStateChanged(auth, (currentUser) => {
-      setUser(currentUser);
-      setAuthReady(true);
-    });
-    return unsubscribe;
-  }, []);
-
-  useEffect(() => {
-    if (!authReady) return;
     if (!user) {
       setSavedTrips([]);
       return;
     }
-    refreshUserTrips(user.uid);
-  }, [authReady, user, refreshUserTrips]);
+    void refreshUserTrips();
+  }, [user, refreshUserTrips]);
 
   const runSingleAgent = useCallback(
     async (
@@ -587,11 +578,12 @@ function TripSimApp() {
 
     setIsSavingTrip(true);
     try {
-      const newId = await saveTripToFirestore(user.uid, trip);
-      const savedCopy: TripPlan = { ...trip, id: newId, isCurated: false };
+      const savedCopy = await saveAccountTrip(trip);
       setActiveTrip(savedCopy);
-      setSavedTripIds((prev) => new Set(prev).add(newId));
-      await refreshUserTrips(user.uid);
+      if (savedCopy.id) {
+        setSavedTripIds((prev) => new Set(prev).add(savedCopy.id!));
+      }
+      await refreshUserTrips();
     } catch (err) {
       setSaveError(err instanceof Error ? err.message : 'Unable to save trip.');
     } finally {
@@ -607,31 +599,38 @@ function TripSimApp() {
       return;
     }
 
-    const newId = await saveTripToFirestore(user.uid, trip);
-    setSavedTripIds((prev) => new Set(prev).add(newId));
-    await refreshUserTrips(user.uid);
+    const saved = await saveAccountTrip(trip);
+    if (saved.id) {
+      setSavedTripIds((prev) => new Set(prev).add(saved.id!));
+    }
+    await refreshUserTrips();
   }
 
-  async function handleLoginSuccess() {
-    const current = auth.currentUser;
-    if (current && pendingSaveTrip) {
+  async function handleLoginSuccess(loggedInUser: AuthUser) {
+    setUser(loggedInUser);
+    if (pendingSaveTrip) {
       setIsSavingTrip(true);
       try {
         const isDiscoveredStub =
           !pendingSaveTrip.simulationData.transport &&
           !pendingSaveTrip.simulationData.stay &&
           !pendingSaveTrip.simulationData.itinerary;
-        const newId = await saveTripToFirestore(current.uid, pendingSaveTrip);
-        setSavedTripIds((prev) => new Set(prev).add(newId));
+        const saved = await saveAccountTrip(pendingSaveTrip);
+        if (saved.id) {
+          setSavedTripIds((prev) => new Set(prev).add(saved.id!));
+        }
         setPendingSaveTrip(null);
-        await refreshUserTrips(current.uid);
+        await refreshUserTrips();
         if (isDiscoveredStub) {
           setRoute('my-trips');
           return;
         }
-        setActiveTrip({ ...pendingSaveTrip, id: newId, isCurated: false });
+        setActiveTrip(saved);
         setRoute('results');
         return;
+      } catch (err) {
+        setSaveError(err instanceof Error ? err.message : 'Unable to save trip.');
+        setPendingSaveTrip(null);
       } finally {
         setIsSavingTrip(false);
       }
@@ -641,7 +640,7 @@ function TripSimApp() {
 
   async function handleDeleteTrip(tripId: string) {
     if (!user) return;
-    await deleteUserTrip(tripId);
+    await deleteAccountTrip(tripId);
     setSavedTrips((prev) => prev.filter((t) => t.id !== tripId));
     setSavedTripIds((prev) => {
       const next = new Set(prev);
@@ -654,15 +653,17 @@ function TripSimApp() {
     if (!user) return;
     setSeeding(true);
     try {
-      await seedSampleTripsForUser(user.uid);
-      await refreshUserTrips(user.uid);
+      const seeded = await seedSampleAccountTrips();
+      setSavedTrips(seeded);
     } finally {
       setSeeding(false);
     }
   }
 
   async function handleSignOut() {
-    await signOutUser();
+    await logoutUser();
+    setUser(null);
+    setSavedTrips([]);
     setSavedTripIds(new Set());
     if (route === 'my-trips') {
       setRoute('explore');
@@ -673,7 +674,7 @@ function TripSimApp() {
     return (
       <LoginPage
         onBackToExplore={() => setRoute('explore')}
-        onLoginSuccess={handleLoginSuccess}
+        onLoginSuccess={(loggedInUser) => void handleLoginSuccess(loggedInUser)}
       />
     );
   }

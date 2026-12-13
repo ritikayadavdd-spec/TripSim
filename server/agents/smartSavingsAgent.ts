@@ -1,5 +1,9 @@
-import { Type, type Schema } from '@google/genai';
-import { executeStructuredAgentCall, getAiClient } from '../geminiClient.ts';
+import {
+  executeStructuredAgentCall,
+  getAiClient,
+  type Schema,
+  Type,
+} from '../groqClient.ts';
 import { extractMidpointInrServer } from '../lib/geoUtils.ts';
 import { SHARED_TRUST_RULES, type BudgetTier, type DietPreference, type TravelerGroupType } from '../types.ts';
 

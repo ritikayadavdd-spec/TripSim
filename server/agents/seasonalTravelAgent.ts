@@ -1,5 +1,9 @@
-import { Type, type Schema } from '@google/genai';
-import { executeStructuredAgentCall, getAiClient } from '../geminiClient.ts';
+import {
+  executeStructuredAgentCall,
+  getAiClient,
+  type Schema,
+  Type,
+} from '../groqClient.ts';
 import { fetchJsonWithTimeout, geocodePlaceReal } from '../lib/geoUtils.ts';
 import { SHARED_TRUST_RULES } from '../types.ts';
 
@@ -40,7 +44,7 @@ export async function runSeasonalTravelAgent(input: SeasonalTravelInput) {
   const ai = getAiClient();
   if (!ai) {
     throw new Error(
-      'Gemini API key is not configured on the server. Add GEMINI_API_KEY in Settings > Secrets.'
+      'Groq API key is not configured on the server. Add GROQ_API_KEY in Settings > Secrets.'
     );
   }
 
@@ -85,7 +89,7 @@ export async function runSeasonalTravelAgent(input: SeasonalTravelInput) {
     }
   }
 
-  // 2. Run independent Gemini Seasonal Travel Agent for month-specific historical analysis
+  // 2. Run independent Groq Seasonal Travel Agent for month-specific historical analysis
   const prompt = [
     `Destination: ${input.destination}`,
     `Intended Travel Month: ${input.month}`,
@@ -144,7 +148,7 @@ export async function runSeasonalTravelAgent(input: SeasonalTravelInput) {
       liveWeatherWindowLabel,
       liveWeatherSummary,
       sourceAttribution:
-        'Gemini Seasonal Travel Agent (Historical Estimates) + Open-Meteo API (Live 7-Day Check)',
+        'Groq Seasonal Travel Agent (Historical Estimates) + Open-Meteo API (Live 7-Day Check)',
       generatedAt: new Date().toISOString(),
     },
     cached: res.cached,

@@ -1,12 +1,12 @@
 import type { ReactNode } from 'react';
-import type { User } from 'firebase/auth';
+import type { AuthUser } from '../lib/authApi';
 
 export type AppRoute = 'explore' | 'discover' | 'plan' | 'results' | 'my-trips' | 'login';
 
 interface AppShellProps {
   activeRoute: AppRoute;
   onNavigate: (route: AppRoute) => void;
-  user: User | null;
+  user: AuthUser | null;
   onSignOut: () => void;
   children: ReactNode;
 }
@@ -71,35 +71,29 @@ export function AppShell({ activeRoute, onNavigate, user, onSignOut, children }:
           </nav>
         </div>
 
-        <div className="pt-4 border-t border-light-outline-variant/60">
+        {/* Account Section */}
+        <div className="pt-4 border-t border-light-outline-variant/50">
           {user ? (
-            <div className="flex flex-col gap-2">
-              <div className="flex items-center gap-2.5 px-2 py-1.5">
-                {user.photoURL ? (
-                  <img
-                    src={user.photoURL}
-                    alt={user.displayName ?? 'Traveler profile'}
-                    referrerPolicy="no-referrer"
-                    className="w-8 h-8 rounded-full object-cover shrink-0 border border-light-outline-variant"
-                  />
-                ) : (
-                  <span className="w-8 h-8 rounded-full bg-primary-95 text-light-primary flex items-center justify-center text-xs font-bold shrink-0">
-                    {(user.displayName ?? user.email ?? 'T').charAt(0).toUpperCase()}
+            <div className="flex flex-col gap-3">
+              <div className="flex items-center gap-2.5 min-w-0">
+                <span className="w-9 h-9 rounded-full bg-primary-95 text-light-primary font-bold text-sm flex items-center justify-center shrink-0 uppercase">
+                  {user.displayName.slice(0, 1) || user.username.slice(0, 1)}
+                </span>
+                <div className="flex flex-col min-w-0">
+                  <span className="text-sm font-semibold text-light-on-surface truncate">
+                    {user.displayName}
                   </span>
-                )}
-                <div className="min-w-0 flex-1">
-                  <p className="text-sm font-semibold text-light-on-surface truncate">
-                    {user.displayName || 'Traveler'}
-                  </p>
-                  <p className="text-xs text-light-on-surface-variant truncate">{user.email}</p>
+                  <span className="text-xs text-light-on-surface-variant truncate">
+                    @{user.username}
+                  </span>
                 </div>
               </div>
               <button
                 type="button"
                 onClick={onSignOut}
-                className="flex items-center justify-center gap-2 px-4 py-2 rounded-md border border-light-outline-variant text-light-on-surface hover:bg-light-surface-container-low text-sm font-semibold transition-colors duration-150 whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary"
+                className="w-full inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-md border border-light-outline-variant text-xs font-semibold text-light-on-surface hover:bg-light-surface-container-low transition-colors"
               >
-                <span className="material-symbols-outlined text-lg text-light-on-surface-variant" aria-hidden="true">
+                <span className="material-symbols-outlined text-base" aria-hidden="true">
                   logout
                 </span>
                 <span>Sign Out</span>
@@ -109,10 +103,10 @@ export function AppShell({ activeRoute, onNavigate, user, onSignOut, children }:
             <button
               type="button"
               onClick={() => onNavigate('login')}
-              className="w-full flex items-center gap-2.5 px-4 py-2.5 rounded-md border border-light-outline-variant text-light-on-surface hover:bg-light-surface-container-low text-sm font-semibold transition-colors duration-150 whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary"
+              className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-md bg-light-primary text-light-on-primary text-sm font-semibold hover:bg-light-primary-container transition-colors"
             >
-              <span className="material-symbols-outlined text-xl text-light-primary" aria-hidden="true">
-                account_circle
+              <span className="material-symbols-outlined text-lg" aria-hidden="true">
+                login
               </span>
               <span>Sign In</span>
             </button>
@@ -136,18 +130,23 @@ export function AppShell({ activeRoute, onNavigate, user, onSignOut, children }:
           </button>
 
           {user ? (
-            <button
-              type="button"
-              onClick={onSignOut}
-              className="px-3 py-1.5 rounded-md border border-light-outline-variant bg-light-surface-container-low text-light-on-surface text-xs font-semibold whitespace-nowrap shrink-0"
-            >
-              Sign Out
-            </button>
+            <div className="flex items-center gap-2">
+              <span className="text-xs font-semibold text-light-on-surface truncate max-w-[120px]">
+                {user.displayName}
+              </span>
+              <button
+                type="button"
+                onClick={onSignOut}
+                className="px-3 py-1.5 rounded-md border border-light-outline-variant text-xs font-semibold text-light-on-surface hover:bg-light-surface-container-low whitespace-nowrap shrink-0"
+              >
+                Sign Out
+              </button>
+            </div>
           ) : (
             <button
               type="button"
               onClick={() => onNavigate('login')}
-              className="px-4 py-1.5 rounded-md bg-light-surface-container-low text-light-primary text-xs font-semibold whitespace-nowrap shrink-0"
+              className="px-3.5 py-1.5 rounded-md bg-light-primary text-light-on-primary text-xs font-semibold hover:bg-light-primary-container whitespace-nowrap shrink-0"
             >
               Sign In
             </button>

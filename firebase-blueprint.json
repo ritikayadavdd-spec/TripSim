@@ -1,0 +1,145 @@
+{
+  "entities": {
+    "Trip": {
+      "title": "Trip",
+      "description": "A multi-agent simulated travel itinerary and budget breakdown owned by a signed-in user.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Firebase Auth UID of the user who saved this trip."
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160,
+          "description": "Display route title such as Bengaluru -> Kashmir."
+        },
+        "origin": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100,
+          "description": "Origin city."
+        },
+        "destination": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100,
+          "description": "Destination region or city."
+        },
+        "month": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 30,
+          "description": "Travel month label."
+        },
+        "startDate": {
+          "type": "string",
+          "maxLength": 20,
+          "description": "Optional ISO start date."
+        },
+        "endDate": {
+          "type": "string",
+          "maxLength": 20,
+          "description": "Optional ISO end date."
+        },
+        "days": {
+          "type": "integer",
+          "description": "Number of trip days (1 to 30)."
+        },
+        "travelers": {
+          "type": "integer",
+          "description": "Number of travelers (1 to 20)."
+        },
+        "travelerType": {
+          "type": "string",
+          "enum": ["Solo", "Couple", "Family", "Group"],
+          "description": "Traveler party profile."
+        },
+        "budgetTier": {
+          "type": "string",
+          "enum": ["Budget", "Mid-range", "Luxury"],
+          "description": "Selected budget tier."
+        },
+        "totalBudgetInr": {
+          "type": "number",
+          "description": "Optional target budget in INR."
+        },
+        "diet": {
+          "type": "string",
+          "enum": ["Veg", "Non-veg"],
+          "description": "Selected dietary preference."
+        },
+        "interests": {
+          "type": "array",
+          "description": "Up to 10 selected travel interests."
+        },
+        "estimatedTotalInr": {
+          "type": "number",
+          "description": "Representative estimated total cost in INR."
+        },
+        "estimatedTotalLabel": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100,
+          "description": "Estimated INR range label for the selected tier."
+        },
+        "summaryText": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 300,
+          "description": "Short summary of highlights for My Trips cards."
+        },
+        "imageKey": {
+          "type": "string",
+          "enum": ["kashmir", "goa", "darjeeling", "jaipur", "kerala", "default"],
+          "description": "Key selecting the destination cover image."
+        },
+        "simulationData": {
+          "type": "object",
+          "description": "Structured multi-agent simulation output (coordinator, transport, stay, food, places, itinerary, budget)."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server last-updated timestamp."
+        }
+      },
+      "required": [
+        "ownerId",
+        "title",
+        "origin",
+        "destination",
+        "month",
+        "days",
+        "travelers",
+        "budgetTier",
+        "diet",
+        "interests",
+        "estimatedTotalInr",
+        "estimatedTotalLabel",
+        "summaryText",
+        "imageKey",
+        "simulationData",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/trips/{tripId}": {
+      "schema": {
+        "$ref": "#/entities/Trip"
+      },
+      "description": "User-owned saved trip simulations."
+    }
+  }
+}

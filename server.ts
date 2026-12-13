@@ -3,7 +3,7 @@ import express from 'express';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { formatGeminiError, getAiClient } from './server/geminiClient.ts';
+import { formatGroqError, getAiClient } from './server/groqClient.ts';
 import {
   sanitizeSimulationRequest,
   type AgentDomainId,
@@ -22,6 +22,8 @@ import { runBudgetAgent } from './server/agents/budgetAgent.ts';
 import { createIntelRouter } from './server/routes/intelRoutes.ts';
 import { createTravelIntelRouter } from './server/routes/travelIntelRoutes.ts';
 import { createDiscoverRouter } from './server/routes/discoverRoutes.ts';
+import { createAuthRouter } from './server/routes/authRoutes.ts';
+import { createTripsRouter } from './server/routes/tripsRoutes.ts';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -52,7 +54,7 @@ const VALID_TRANSPORT_MODES: Array<Exclude<TransportSubAgentId, 'compare'>> = [
 ];
 
 function mapErrorStatus(err: unknown): { status: number; message: string } {
-  return formatGeminiError(err);
+  return formatGroqError(err);
 }
 
 async function startServer() {
@@ -65,9 +67,13 @@ async function startServer() {
       mode: isProd ? 'production' : 'development',
       agents: VALID_DOMAINS,
       transportSubAgents: VALID_TRANSPORT_MODES,
-      geminiConfigured: Boolean(getAiClient()),
+      groqConfigured: Boolean(getAiClient()),
     });
   });
+
+  // Authentication & user-owned saved trips
+  app.use('/api/auth', createAuthRouter());
+  app.use('/api/trips', createTripsRouter());
 
   // Travel Intelligence Suite endpoints (Map Geocode, Weather, Hidden Gems, Safety, Plan B)
   app.use('/api/intel', createIntelRouter());
@@ -93,7 +99,7 @@ async function startServer() {
     if (!ai) {
       res.status(500).json({
         error:
-          'Gemini API key is not configured on the server. Add GEMINI_API_KEY in Settings > Secrets.',
+          'Groq API key is not configured on the server. Add GROQ_API_KEY in Settings > Secrets.',
       });
       return;
     }
@@ -129,7 +135,7 @@ async function startServer() {
     if (!ai) {
       res.status(500).json({
         error:
-          'Gemini API key is not configured on the server. Add GEMINI_API_KEY in Settings > Secrets.',
+          'Groq API key is not configured on the server. Add GROQ_API_KEY in Settings > Secrets.',
       });
       return;
     }
@@ -163,7 +169,7 @@ async function startServer() {
     if (!ai) {
       res.status(500).json({
         error:
-          'Gemini API key is not configured on the server. Add GEMINI_API_KEY in Settings > Secrets.',
+          'Groq API key is not configured on the server. Add GROQ_API_KEY in Settings > Secrets.',
       });
       return;
     }

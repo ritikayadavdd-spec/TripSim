@@ -1,10 +1,11 @@
-import { Type, type Schema } from '@google/genai';
-import type { GoogleGenAI } from '@google/genai';
 import {
   buildTripCacheKey,
   executeStructuredAgentCall,
   setCachedAgentResult,
-} from '../geminiClient.ts';
+  type GroqClient,
+  type Schema,
+  Type,
+} from '../groqClient.ts';
 import {
   SHARED_TRUST_RULES,
   type SimulateRequestBody,
@@ -331,7 +332,7 @@ CRITICAL RULES:
 ${SHARED_TRUST_RULES}`;
 
 export async function runTransportSubAgent(
-  ai: GoogleGenAI,
+  ai: GroqClient,
   subAgent: Exclude<TransportSubAgentId, 'compare'>,
   params: SimulateRequestBody,
   bypassCache = false
@@ -577,7 +578,7 @@ function buildIntercityAndLocalArrays(
 }
 
 export async function runTransportCoordinator(
-  ai: GoogleGenAI,
+  ai: GroqClient,
   params: SimulateRequestBody,
   bypassCache = false
 ) {

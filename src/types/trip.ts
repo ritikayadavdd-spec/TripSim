@@ -450,6 +450,7 @@ export interface TripPlan {
   simulationData: TripSimulationData;
   isCurated?: boolean;
   createdAtMs?: number;
+  updatedAtMs?: number;
 }
 
 /* ---------------- ADVANCED TRAVEL INTELLIGENCE MODULES ---------------- */
@@ -843,7 +844,7 @@ export interface DestinationDiscoveryResult {
   month: string;
   travelers: number;
   scope: DiscoveryScope;
-  mode: 'gemini_ai' | 'reference_catalog';
+  mode: 'groq_ai' | 'reference_catalog';
   sourceAttribution: string;
   destinations: DiscoveredDestinationCard[];
   budgetGuidanceNote: string;

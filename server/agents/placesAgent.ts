@@ -1,6 +1,10 @@
-import { Type, type Schema } from '@google/genai';
-import type { GoogleGenAI } from '@google/genai';
-import { buildTripCacheKey, executeStructuredAgentCall } from '../geminiClient.ts';
+import {
+  buildTripCacheKey,
+  executeStructuredAgentCall,
+  type GroqClient,
+  type Schema,
+  Type,
+} from '../groqClient.ts';
 import { SHARED_TRUST_RULES, type SimulateRequestBody } from '../types.ts';
 
 const PLACE_ITEM_SCHEMA: Schema = {
@@ -85,7 +89,7 @@ Rules:
 ${SHARED_TRUST_RULES}`;
 
 export async function runPlacesAgent(
-  ai: GoogleGenAI,
+  ai: GroqClient,
   params: SimulateRequestBody,
   bypassCache = false
 ) {

@@ -83,7 +83,7 @@ export function WhatIfSimulatorPanel({
               What-If Trip Simulator
             </h2>
             <p className="text-xs text-light-on-surface-variant mt-0.5">
-              Test changes to dates, group size, total budget, transport, or stay category. Affected costs and itinerary pacing update instantly without re-running Gemini until you ask.
+              Test changes to dates, group size, total budget, transport, or stay category. Affected costs and itinerary pacing update instantly without re-running Groq AI until you ask.
             </p>
           </div>
           {hasChanges && (

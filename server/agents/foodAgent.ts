@@ -1,6 +1,10 @@
-import { Type, type Schema } from '@google/genai';
-import type { GoogleGenAI } from '@google/genai';
-import { buildTripCacheKey, executeStructuredAgentCall } from '../geminiClient.ts';
+import {
+  buildTripCacheKey,
+  executeStructuredAgentCall,
+  type GroqClient,
+  type Schema,
+  Type,
+} from '../groqClient.ts';
 import { SHARED_TRUST_RULES, type SimulateRequestBody } from '../types.ts';
 
 const RESTAURANT_ITEM_SCHEMA: Schema = {
@@ -101,7 +105,7 @@ NEVER invent restaurant ratings or live seating availability. Mark uncertain nam
 ${SHARED_TRUST_RULES}`;
 
 export async function runFoodAgent(
-  ai: GoogleGenAI,
+  ai: GroqClient,
   params: SimulateRequestBody,
   bypassCache = false
 ) {

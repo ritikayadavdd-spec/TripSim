@@ -1,9 +1,10 @@
-import { Type, type Schema } from '@google/genai';
-import type { GoogleGenAI } from '@google/genai';
 import {
   buildTripCacheKey,
   executeStructuredAgentCall,
-} from '../geminiClient.ts';
+  type GroqClient,
+  type Schema,
+  Type,
+} from '../groqClient.ts';
 import { SHARED_TRUST_RULES, type SimulateRequestBody } from '../types.ts';
 
 const planBSchema: Schema = {
@@ -60,7 +61,7 @@ export interface PlanBRequestContext {
 }
 
 export async function runPlanBAgent(
-  ai: GoogleGenAI,
+  ai: GroqClient,
   params: SimulateRequestBody,
   context: PlanBRequestContext,
   bypassCache = false
