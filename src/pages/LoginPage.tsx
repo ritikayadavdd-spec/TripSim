@@ -1,159 +1,258 @@
 import { useState, type FormEvent } from 'react';
-import { signInWithGoogle } from '../lib/firebase';
+import {
+  loginWithPassword,
+  registerWithPassword,
+  type AuthUser,
+} from '../lib/authApi';
 
 interface LoginPageProps {
   onBackToExplore: () => void;
-  onLoginSuccess: () => void;
+  onLoginSuccess: (user: AuthUser) => void;
 }
 
 export function LoginPage({ onBackToExplore, onLoginSuccess }: LoginPageProps) {
-  const [email, setEmail] = useState('');
-  const [loading, setLoading] = useState(false);
-  const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  const [mode, setMode] = useState<'login' | 'register'>('login');
+  const [displayName, setDisplayName] = useState('');
+  const [username, setUsername] = useState('');
+  const [password, setPassword] = useState('');
+  const [confirmPassword, setConfirmPassword] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
-  async function handleGoogleLogin(hint?: string) {
-    setErrorMsg(null);
-    setLoading(true);
+  function switchMode(next: 'login' | 'register') {
+    setMode(next);
+    setError(null);
+    setPassword('');
+    setConfirmPassword('');
+  }
+
+  async function handleSubmit(e: FormEvent) {
+    e.preventDefault();
+    setError(null);
+
+    const trimmedUsername = username.trim();
+    if (trimmedUsername.length < 3) {
+      setError('Username or email must be at least 3 characters.');
+      return;
+    }
+    if (password.length < 8) {
+      setError('Password must be at least 8 characters long.');
+      return;
+    }
+    if (mode === 'register' && password !== confirmPassword) {
+      setError('Passwords do not match.');
+      return;
+    }
+
+    setSubmitting(true);
     try {
-      await signInWithGoogle(hint);
-      onLoginSuccess();
+      const user =
+        mode === 'register'
+          ? await registerWithPassword({
+              username: trimmedUsername,
+              password,
+              displayName: displayName.trim() || undefined,
+            })
+          : await loginWithPassword({
+              username: trimmedUsername,
+              password,
+            });
+      onLoginSuccess(user);
     } catch (err) {
-      const msg = err instanceof Error ? err.message : 'Unable to sign in with Google.';
-      if (msg.includes('popup-closed-by-user')) {
-        setErrorMsg('Sign-in popup was closed before completing. Please try again.');
-      } else {
-        setErrorMsg(msg);
-      }
+      setError(err instanceof Error ? err.message : 'Authentication failed. Please try again.');
     } finally {
-      setLoading(false);
+      setSubmitting(false);
     }
   }
 
-  function handleEmailFormSubmit(e: FormEvent) {
-    e.preventDefault();
-    handleGoogleLogin(email);
-  }
-
   return (
-    <div className="min-h-screen bg-light-surface text-light-on-surface flex flex-col">
-      <header className="px-6 py-4 flex items-center justify-between max-w-6xl w-full mx-auto">
-        <button
-          type="button"
-          onClick={onBackToExplore}
-          className="flex items-center gap-2 text-left whitespace-nowrap shrink-0"
-        >
-          <span className="w-9 h-9 rounded-md bg-light-primary text-light-on-primary flex items-center justify-center">
-            <span className="material-symbols-outlined text-xl" aria-hidden="true">
-              explore
-            </span>
-          </span>
-          <span className="text-xl font-bold text-light-on-surface">TripSim</span>
-        </button>
-
-        <button
-          type="button"
-          onClick={onBackToExplore}
-          className="inline-flex items-center gap-1 text-sm font-semibold text-light-primary hover:underline whitespace-nowrap shrink-0"
-        >
-          <span className="material-symbols-outlined text-base" aria-hidden="true">
-            arrow_back
-          </span>
-          <span>Back to Explore</span>
-        </button>
-      </header>
-
-      <main className="flex-1 flex items-center justify-center px-4 py-8">
-        <section
-          aria-labelledby="login-heading"
-          className="w-full max-w-md bg-light-surface-container-lowest border border-light-outline-variant/60 rounded-2xl p-8 shadow-sm flex flex-col gap-6"
-        >
-          <div className="flex flex-col items-center text-center gap-2">
-            <span className="w-14 h-14 rounded-xl bg-primary-95 text-light-primary flex items-center justify-center">
-              <span className="material-symbols-outlined text-3xl" aria-hidden="true">
-                travel_explore
-              </span>
-            </span>
-            <h1 id="login-heading" className="text-2xl font-semibold text-light-on-surface">
-              Welcome to TripSim
-            </h1>
-            <p className="text-sm text-light-on-surface-variant">
-              Sign in to save simulated itineraries, compare budgets, and access your trips across
-              devices.
-            </p>
-          </div>
-
-          {errorMsg && (
-            <div
-              role="alert"
-              className="rounded-lg bg-light-error-container text-light-on-error-container px-4 py-3 text-xs font-medium"
-            >
-              {errorMsg}
-            </div>
-          )}
-
-          {/* Continue with Google CTA */}
+    <div className="min-h-screen bg-light-surface text-light-on-surface flex flex-col items-center justify-center px-4 py-10">
+      <div className="w-full max-w-md flex flex-col gap-6">
+        <div className="flex items-center justify-between">
           <button
             type="button"
-            disabled={loading}
-            onClick={() => handleGoogleLogin()}
-            className="w-full inline-flex items-center justify-center gap-2.5 px-6 py-3.5 rounded-md bg-light-surface-container-lowest border border-light-outline-variant text-light-on-surface text-sm font-semibold hover:bg-light-surface-container-low transition-colors duration-150 shadow-sm disabled:opacity-60 whitespace-nowrap"
+            onClick={onBackToExplore}
+            className="inline-flex items-center gap-1.5 text-sm font-semibold text-light-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary rounded"
           >
-            <svg className="w-5 h-5 shrink-0" viewBox="0 0 24 24" aria-hidden="true">
-              <path
-                fill="#4285F4"
-                d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17z"
-              />
-              <path
-                fill="#34A853"
-                d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.14C3.26 21.3 7.31 24 12 24z"
-              />
-              <path
-                fill="#FBBC05"
-                d="M5.28 14.24c-.24-.72-.38-1.49-.38-2.24s.14-1.52.38-2.24V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.99-3.14z"
-              />
-              <path
-                fill="#EA4335"
-                d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.99 3.14c.95-2.85 3.6-4.96 6.72-4.96z"
-              />
-            </svg>
-            <span>{loading ? 'Signing in...' : 'Continue with Google'}</span>
+            <span className="material-symbols-outlined text-lg" aria-hidden="true">
+              arrow_back
+            </span>
+            <span>Back to Explore</span>
           </button>
 
           <div className="flex items-center gap-2">
-            <div className="h-px flex-1 bg-light-outline-variant/60" />
-            <span className="text-xs font-semibold text-light-on-surface-variant">
-              or sign in with email
+            <span className="w-8 h-8 rounded-md bg-light-primary text-light-on-primary flex items-center justify-center">
+              <span className="material-symbols-outlined text-base" aria-hidden="true">
+                explore
+              </span>
             </span>
-            <div className="h-px flex-1 bg-light-outline-variant/60" />
+            <span className="text-base font-bold text-light-on-surface">TripSim</span>
+          </div>
+        </div>
+
+        <section
+          aria-labelledby="auth-card-title"
+          className="bg-light-surface-container-lowest border border-light-outline-variant/60 rounded-2xl p-6 sm:p-8 shadow-sm flex flex-col gap-6"
+        >
+          <div className="flex flex-col gap-1">
+            <h1
+              id="auth-card-title"
+              className="text-2xl font-bold text-light-on-surface tracking-tight"
+            >
+              {mode === 'login' ? 'Sign in to TripSim' : 'Create your account'}
+            </h1>
+            <p className="text-sm text-light-on-surface-variant">
+              {mode === 'login'
+                ? 'Enter your username or email and password to access your saved trips.'
+                : 'Create an account to save custom AI trip plans and manage your itineraries.'}
+            </p>
           </div>
 
-          <form onSubmit={handleEmailFormSubmit} className="flex flex-col gap-4">
-            <label className="flex flex-col gap-1">
-              <span className="text-xs font-semibold text-light-on-surface">Email address</span>
+          <div
+            role="tablist"
+            aria-label="Authentication mode"
+            className="grid grid-cols-2 gap-1 p-1 rounded-lg bg-light-surface-container-low border border-light-outline-variant/60"
+          >
+            <button
+              type="button"
+              role="tab"
+              aria-selected={mode === 'login'}
+              onClick={() => switchMode('login')}
+              className={`py-2 text-xs font-semibold rounded-md transition-colors ${
+                mode === 'login'
+                  ? 'bg-light-surface-container-lowest text-light-primary shadow-sm'
+                  : 'text-light-on-surface-variant hover:text-light-on-surface'
+              }`}
+            >
+              Sign In
+            </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={mode === 'register'}
+              onClick={() => switchMode('register')}
+              className={`py-2 text-xs font-semibold rounded-md transition-colors ${
+                mode === 'register'
+                  ? 'bg-light-surface-container-lowest text-light-primary shadow-sm'
+                  : 'text-light-on-surface-variant hover:text-light-on-surface'
+              }`}
+            >
+              Create Account
+            </button>
+          </div>
+
+          {error && (
+            <div
+              role="alert"
+              className="rounded-xl bg-light-error-container text-light-on-error-container px-4 py-3 text-xs sm:text-sm font-medium"
+            >
+              {error}
+            </div>
+          )}
+
+          <form onSubmit={handleSubmit} className="flex flex-col gap-4">
+            {mode === 'register' && (
+              <label className="flex flex-col gap-1.5">
+                <span className="text-xs font-semibold text-light-on-surface">
+                  Display Name (Optional)
+                </span>
+                <input
+                  type="text"
+                  maxLength={60}
+                  autoComplete="name"
+                  value={displayName}
+                  onChange={(e) => setDisplayName(e.target.value)}
+                  placeholder="e.g., Aarav Sharma"
+                  className="px-3.5 py-2.5 rounded-md bg-light-surface-container-lowest border border-light-outline-variant text-sm text-light-on-surface focus:border-light-primary focus:ring-2 focus:ring-light-primary/20 focus:outline-none"
+                />
+              </label>
+            )}
+
+            <label className="flex flex-col gap-1.5">
+              <span className="text-xs font-semibold text-light-on-surface">
+                Username or Email
+              </span>
               <input
-                type="email"
+                type="text"
                 required
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                placeholder="ananya@example.com"
-                disabled={loading}
-                className="w-full px-4 py-2.5 rounded-md bg-light-surface-container-lowest border border-light-outline-variant text-light-on-surface text-sm placeholder:text-light-on-surface-variant/70 focus:border-light-primary focus:ring-2 focus:ring-light-primary/20 focus:outline-none"
+                minLength={3}
+                maxLength={80}
+                autoComplete="username"
+                value={username}
+                onChange={(e) => setUsername(e.target.value)}
+                placeholder="e.g., traveller_aarav or name@example.com"
+                className="px-3.5 py-2.5 rounded-md bg-light-surface-container-lowest border border-light-outline-variant text-sm text-light-on-surface focus:border-light-primary focus:ring-2 focus:ring-light-primary/20 focus:outline-none"
               />
             </label>
 
+            <label className="flex flex-col gap-1.5">
+              <span className="text-xs font-semibold text-light-on-surface">Password</span>
+              <div className="relative flex items-center">
+                <input
+                  type={showPassword ? 'text' : 'password'}
+                  required
+                  minLength={8}
+                  maxLength={128}
+                  autoComplete={mode === 'register' ? 'new-password' : 'current-password'}
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  placeholder="At least 8 characters"
+                  className="w-full pl-3.5 pr-11 py-2.5 rounded-md bg-light-surface-container-lowest border border-light-outline-variant text-sm text-light-on-surface focus:border-light-primary focus:ring-2 focus:ring-light-primary/20 focus:outline-none"
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowPassword((v) => !v)}
+                  aria-label={showPassword ? 'Hide password' : 'Show password'}
+                  className="absolute right-2.5 p-1 text-light-on-surface-variant hover:text-light-on-surface rounded"
+                >
+                  <span className="material-symbols-outlined text-lg" aria-hidden="true">
+                    {showPassword ? 'visibility_off' : 'visibility'}
+                  </span>
+                </button>
+              </div>
+            </label>
+
+            {mode === 'register' && (
+              <label className="flex flex-col gap-1.5">
+                <span className="text-xs font-semibold text-light-on-surface">
+                  Confirm Password
+                </span>
+                <input
+                  type={showPassword ? 'text' : 'password'}
+                  required
+                  minLength={8}
+                  maxLength={128}
+                  autoComplete="new-password"
+                  value={confirmPassword}
+                  onChange={(e) => setConfirmPassword(e.target.value)}
+                  placeholder="Re-enter your password"
+                  className="px-3.5 py-2.5 rounded-md bg-light-surface-container-lowest border border-light-outline-variant text-sm text-light-on-surface focus:border-light-primary focus:ring-2 focus:ring-light-primary/20 focus:outline-none"
+                />
+              </label>
+            )}
+
             <button
               type="submit"
-              disabled={loading}
-              className="w-full inline-flex items-center justify-center gap-2 px-6 py-3 rounded-md bg-light-primary text-light-on-primary text-sm font-semibold hover:bg-light-primary-container transition-colors duration-150 disabled:opacity-60 whitespace-nowrap"
+              disabled={submitting}
+              className="mt-1 w-full inline-flex items-center justify-center gap-2 px-5 py-3 rounded-md bg-light-primary text-light-on-primary text-sm font-semibold hover:bg-light-primary-container transition-colors disabled:opacity-60"
             >
-              <span>Continue with Google Account</span>
+              <span className="material-symbols-outlined text-lg" aria-hidden="true">
+                {mode === 'login' ? 'login' : 'person_add'}
+              </span>
+              <span>
+                {submitting
+                  ? mode === 'login'
+                    ? 'Signing In...'
+                    : 'Creating Account...'
+                  : mode === 'login'
+                  ? 'Sign In'
+                  : 'Create Account'}
+              </span>
             </button>
-            <p className="text-xs text-center text-light-on-surface-variant">
-              Uses your Google account for secure passwordless sign-in.
-            </p>
           </form>
         </section>
-      </main>
+      </div>
     </div>
   );
 }

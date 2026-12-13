@@ -1,11 +1,11 @@
 import { useMemo, useState } from 'react';
-import type { User } from 'firebase/auth';
 import { DestinationImage } from '../components/DestinationImage';
 import { CURATED_SAVED_TRIPS } from '../data/presets';
+import type { AuthUser } from '../lib/authApi';
 import { formatInr, type BudgetTier, type TripPlan } from '../types/trip';
 
 interface MyTripsPageProps {
-  user: User | null;
+  user: AuthUser | null;
   trips: TripPlan[];
   loading: boolean;
   onOpenTrip: (trip: TripPlan) => void;
@@ -78,7 +78,7 @@ export function MyTripsPage({
               </span>
             </span>
             <p className="text-sm text-light-on-surface-variant">
-              Sign in with Google to save custom AI simulations and access your trips across devices.
+              Sign in with your username and password to save custom AI simulations and manage your trips.
             </p>
           </div>
           <button
