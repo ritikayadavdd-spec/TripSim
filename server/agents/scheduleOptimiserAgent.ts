@@ -1,5 +1,9 @@
-import { Type, type Schema } from '@google/genai';
-import { executeStructuredAgentCall, getAiClient } from '../geminiClient.ts';
+import {
+  executeStructuredAgentCall,
+  getAiClient,
+  type Schema,
+  Type,
+} from '../groqClient.ts';
 import { geocodePlaceReal, haversineKm } from '../lib/geoUtils.ts';
 import { SHARED_TRUST_RULES } from '../types.ts';
 

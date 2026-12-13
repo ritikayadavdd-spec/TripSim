@@ -1,5 +1,5 @@
 import { Router } from 'express';
-import { formatGeminiError } from '../geminiClient.ts';
+import { formatGroqError } from '../groqClient.ts';
 import { runTravelPersonalityAgent } from '../agents/travelPersonalityAgent.ts';
 import { runDestinationDiscoveryAgent } from '../agents/destinationDiscoveryAgent.ts';
 import { runAlternativeDestinationAgent } from '../agents/alternativeDestinationAgent.ts';
@@ -41,7 +41,7 @@ export function createDiscoverRouter(): Router {
       });
       res.json({ agent: 'personality', data: result.data, cached: result.cached });
     } catch (err) {
-      const { status, message } = formatGeminiError(err);
+      const { status, message } = formatGroqError(err);
       res.status(status).json({ error: message });
     }
   });
@@ -90,7 +90,7 @@ export function createDiscoverRouter(): Router {
       });
       res.json({ agent: 'recommendations', data: result.data, cached: result.cached });
     } catch (err) {
-      const { status, message } = formatGeminiError(err);
+      const { status, message } = formatGroqError(err);
       res.status(status).json({ error: message });
     }
   });
@@ -125,7 +125,7 @@ export function createDiscoverRouter(): Router {
       });
       res.json({ agent: 'alternatives', data: result.data, cached: result.cached });
     } catch (err) {
-      const { status, message } = formatGeminiError(err);
+      const { status, message } = formatGroqError(err);
       res.status(status).json({ error: message });
     }
   });
@@ -164,7 +164,7 @@ export function createDiscoverRouter(): Router {
       });
       res.json({ agent: 'compare', data: result.data, cached: result.cached });
     } catch (err) {
-      const { status, message } = formatGeminiError(err);
+      const { status, message } = formatGroqError(err);
       res.status(status).json({ error: message });
     }
   });
@@ -191,7 +191,7 @@ export function createDiscoverRouter(): Router {
       });
       res.json({ agent: 'seasonal', data: result.data, cached: result.cached });
     } catch (err) {
-      const { status, message } = formatGeminiError(err);
+      const { status, message } = formatGroqError(err);
       res.status(status).json({ error: message });
     }
   });

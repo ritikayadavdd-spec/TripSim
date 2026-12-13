@@ -1,5 +1,5 @@
 import { Router } from 'express';
-import { formatGeminiError, getAiClient } from '../geminiClient.ts';
+import { formatGroqError, getAiClient } from '../groqClient.ts';
 import { sanitizeSimulationRequest } from '../types.ts';
 import { runPlanBAgent } from '../agents/planBAgent.ts';
 import { fetchJsonWithTimeout, geocodePlaceReal } from '../lib/geoUtils.ts';
@@ -789,7 +789,7 @@ export function createIntelRouter(): Router {
     if (!ai) {
       res.status(500).json({
         error:
-          'Gemini API key is not configured on the server. Add GEMINI_API_KEY in Settings > Secrets.',
+          'Groq API key is not configured on the server. Add GROQ_API_KEY in Settings > Secrets.',
       });
       return;
     }
@@ -821,7 +821,7 @@ export function createIntelRouter(): Router {
       );
       res.json({ agent: 'plan-b', data: result.data, cached: result.cached });
     } catch (err) {
-      const { status, message } = formatGeminiError(err);
+      const { status, message } = formatGroqError(err);
       res.status(status).json({ error: message });
     }
   });

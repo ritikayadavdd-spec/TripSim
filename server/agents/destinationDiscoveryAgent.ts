@@ -1,5 +1,9 @@
-import { Type, type Schema } from '@google/genai';
-import { executeStructuredAgentCall, getAiClient } from '../geminiClient.ts';
+import {
+  executeStructuredAgentCall,
+  getAiClient,
+  type Schema,
+  Type,
+} from '../groqClient.ts';
 import { extractMidpointInrServer, geocodePlaceReal, haversineKm } from '../lib/geoUtils.ts';
 import { SHARED_TRUST_RULES } from '../types.ts';
 
@@ -402,7 +406,7 @@ export async function runDestinationDiscoveryAgent(input: DestinationDiscoveryIn
   const ai = getAiClient();
   if (!ai) {
     throw new Error(
-      'Gemini API key is not configured on the server. Add GEMINI_API_KEY in Settings > Secrets.'
+      'Groq API key is not configured on the server. Add GROQ_API_KEY in Settings > Secrets.'
     );
   }
 
@@ -537,8 +541,8 @@ export async function runDestinationDiscoveryAgent(input: DestinationDiscoveryIn
       month: input.month,
       travelers: input.travelers,
       scope: input.scope,
-      mode: 'gemini_ai' as const,
-      sourceAttribution: 'Gemini AI Discovery Agent + Verified Google/OSM Coordinates',
+      mode: 'groq_ai' as const,
+      sourceAttribution: 'Groq AI Discovery Agent + Verified Google/OSM Coordinates',
       destinations: enriched,
       budgetGuidanceNote: res.data.budgetGuidanceNote,
       generatedAt: new Date().toISOString(),

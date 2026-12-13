@@ -1,6 +1,10 @@
-import { Type, type Schema } from '@google/genai';
-import type { GoogleGenAI } from '@google/genai';
-import { buildTripCacheKey, executeStructuredAgentCall } from '../geminiClient.ts';
+import {
+  buildTripCacheKey,
+  executeStructuredAgentCall,
+  type GroqClient,
+  type Schema,
+  Type,
+} from '../groqClient.ts';
 import { SHARED_TRUST_RULES, type SimulateRequestBody } from '../types.ts';
 
 const COORDINATOR_SCHEMA: Schema = {
@@ -55,7 +59,7 @@ Responsibilities:
 ${SHARED_TRUST_RULES}`;
 
 export async function runCoordinatorAgent(
-  ai: GoogleGenAI,
+  ai: GroqClient,
   params: SimulateRequestBody,
   bypassCache = false
 ) {

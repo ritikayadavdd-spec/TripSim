@@ -1,5 +1,9 @@
-import { Type, type Schema } from '@google/genai';
-import { executeStructuredAgentCall, getAiClient } from '../geminiClient.ts';
+import {
+  executeStructuredAgentCall,
+  getAiClient,
+  type Schema,
+  Type,
+} from '../groqClient.ts';
 import { geocodePlaceReal, haversineKm } from '../lib/geoUtils.ts';
 import { SHARED_TRUST_RULES } from '../types.ts';
 
@@ -74,7 +78,7 @@ export async function runDestinationComparisonAgent(input: DestinationComparison
   const ai = getAiClient();
   if (!ai) {
     throw new Error(
-      'Gemini API key is not configured on the server. Add GEMINI_API_KEY in Settings > Secrets.'
+      'Groq API key is not configured on the server. Add GROQ_API_KEY in Settings > Secrets.'
     );
   }
 
@@ -164,7 +168,7 @@ export async function runDestinationComparisonAgent(input: DestinationComparison
       month: input.month,
       travelers: input.travelers,
       budgetInr: input.budgetInr,
-      sourceAttribution: 'Gemini AI Destination Comparison Agent + Verified Coordinates',
+      sourceAttribution: 'Groq AI Destination Comparison Agent + Verified Coordinates',
       entries,
       comparisonTakeaway: res.data.comparisonTakeaway,
       generatedAt: new Date().toISOString(),

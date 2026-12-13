@@ -1,5 +1,5 @@
 import { Router } from 'express';
-import { formatGeminiError } from '../geminiClient.ts';
+import { formatGroqError } from '../groqClient.ts';
 import {
   runScheduleOptimiserAgent,
   type ScheduleInputDay,
@@ -49,7 +49,7 @@ export function createTravelIntelRouter(): Router {
       });
       res.json({ agent: 'schedule-optimiser', data });
     } catch (err) {
-      const { status, message } = formatGeminiError(err);
+      const { status, message } = formatGroqError(err);
       res.status(status).json({ error: message });
     }
   });
@@ -120,7 +120,7 @@ export function createTravelIntelRouter(): Router {
       });
       res.json({ agent: 'crowd-insights', data });
     } catch (err) {
-      const { status, message } = formatGeminiError(err);
+      const { status, message } = formatGroqError(err);
       res.status(status).json({ error: message });
     }
   });
@@ -168,7 +168,7 @@ export function createTravelIntelRouter(): Router {
       const data = await runSmartSavingsAgent(input);
       res.json({ agent: 'smart-savings', data });
     } catch (err) {
-      const { status, message } = formatGeminiError(err);
+      const { status, message } = formatGroqError(err);
       res.status(status).json({ error: message });
     }
   });
